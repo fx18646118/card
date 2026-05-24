@@ -2,244 +2,843 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>雪 · 卡片</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>炒股心态资格考试 | 貔貅看盘</title>
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --card: #1a1a2e;
-    --accent: #e94560;
-    --accent2: #0f3460;
-    --text: #eaeaea;
-    --text2: #a0a0b0;
-    --border: rgba(255,255,255,0.06);
-  }
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+/* 顶部标题栏 */
+.header {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header small {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 2px;
+  font-weight: 400;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100dvh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px 20px 60px;
-  }
+/* 聊天区域 */
+.chat-container {
+  flex: 1;
+  padding: 16px 12px 80px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-  .card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--card);
-    border-radius: 24px;
-    padding: 48px 32px 40px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,0.4);
-  }
+/* 消息气泡 */
+.msg {
+  display: flex;
+  margin-bottom: 20px;
+  align-items: flex-start;
+  animation: fadeInUp 0.4s ease;
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
 
-  .card::before {
-    content: '';
-    position: absolute;
-    top: -80px;
-    right: -80px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(233,69,96,0.2) 0%, transparent 70%);
-    border-radius: 50%;
-  }
+.msg-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: #e8e8e8;
+}
+.msg-avatar.bot { background: #1a1a2e; }
+.msg-avatar.user { background: #95e1d3; }
 
-  .card::after {
-    content: '';
-    position: absolute;
-    bottom: -60px;
-    left: -60px;
-    width: 160px;
-    height: 160px;
-    background: radial-gradient(circle, rgba(15,52,96,0.3) 0%, transparent 70%);
-    border-radius: 50%;
-  }
+.msg-body {
+  max-width: calc(100% - 60px);
+}
 
-  .profile {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-  }
+.msg-name {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 4px;
+  margin-left: 4px;
+}
 
-  .avatar {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    background: linear-gradient(135deg, var(--accent), #533483);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
-    box-shadow: 0 8px 32px rgba(233,69,96,0.3);
-  }
+.msg-bubble {
+  background: #fff;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #333;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  word-break: break-word;
+}
 
-  .name {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-  }
+.msg-user .msg-bubble {
+  background: #95e1d3;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 4px;
+  color: #1a1a2e;
+}
 
-  .tagline {
-    font-size: 14px;
-    color: var(--text2);
-    margin-bottom: 28px;
-    line-height: 1.5;
-  }
+.msg-user {
+  flex-direction: row-reverse;
+}
+.msg-user .msg-avatar {
+  margin-right: 0;
+  margin-left: 10px;
+}
+.msg-user .msg-name {
+  text-align: right;
+  margin-right: 4px;
+  margin-left: 0;
+}
 
-  .links {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+/* 选项按钮 */
+.options {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.option-btn {
+  background: #fff;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: #333;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.6;
+}
+.option-btn:active {
+  background: #f0f0f0;
+  transform: scale(0.98);
+}
+.option-btn.selected {
+  background: #1a1a2e;
+  color: #fff;
+  border-color: #1a1a2e;
+}
+.option-btn.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
 
-  .link-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 20px;
-    border-radius: 14px;
-    text-decoration: none;
-    color: var(--text);
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--border);
-    transition: all 0.25s ease;
-    font-size: 15px;
-    font-weight: 500;
-  }
+/* 评分标签 */
+.score-tag {
+  display: inline-block;
+  background: #ff6b6b;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.score-tag.pos { background: #51cf66; }
+.score-tag.neg { background: #ff6b6b; }
 
-  .link-btn:hover {
-    background: rgba(233,69,96,0.1);
-    border-color: rgba(233,69,96,0.3);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(233,69,96,0.15);
-  }
+/* 结果页面 */
+.result-card {
+  background: #1a1a2e;
+  color: #fff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+  margin-top: 8px;
+}
+.result-score {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 12px 0;
+}
+.result-score.negative { color: #ff6b6b; }
+.result-score.positive { color: #51cf66; }
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.result-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #ccc;
+  margin-bottom: 20px;
+}
 
-  .link-btn:active {
-    transform: scale(0.98);
-  }
+/* 雷达图文字版 */
+.radar-list {
+  text-align: left;
+  margin: 16px 0;
+}
+.radar-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.radar-label {
+  width: 80px;
+  color: #aaa;
+  flex-shrink: 0;
+}
+.radar-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  margin: 0 10px;
+  overflow: hidden;
+}
+.radar-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+.radar-bar.good { background: #51cf66; }
+.radar-bar.bad { background: #ff6b6b; }
+.radar-bar.warn { background: #ffd43b; }
+.radar-val {
+  width: 40px;
+  text-align: right;
+  color: #fff;
+  font-weight: 600;
+}
 
-  .link-icon {
-    font-size: 22px;
-    width: 32px;
-    text-align: center;
-    flex-shrink: 0;
-  }
+/* 分项得分 */
+.score-detail {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  text-align: left;
+}
+.score-detail-title {
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px;
+}
+.score-row:last-child { border-bottom: none; }
+.score-row-name { color: #ccc; }
+.score-row-val {
+  font-weight: 700;
+  font-size: 15px;
+}
+.score-row-val.pos { color: #51cf66; }
+.score-row-val.neg { color: #ff6b6b; }
+.score-row-val.zero { color: #888; }
 
-  .link-text {
-    flex: 1;
-  }
+/* 改卷loading */
+.loading-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 30px 20px;
+  text-align: center;
+  margin-top: 8px;
+}
+.loading-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  animation: spin 1.5s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.loading-text {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+.loading-sub {
+  font-size: 13px;
+  color: #999;
+  margin-top: 6px;
+}
 
-  .link-badge {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(233,69,96,0.15);
-    color: var(--accent);
-    font-weight: 600;
-    letter-spacing: 0.5px;
-  }
+/* 底部输入栏 */
+.input-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #f5f5f5;
+  padding: 8px 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #e0e0e0;
+}
+.input-hint {
+  flex: 1;
+  background: #fff;
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #999;
+  border: 1px solid #e0e0e0;
+}
+.send-btn {
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.send-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
 
-  .divider {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    margin: 32px 0 20px;
-    font-size: 12px;
-    color: var(--text2);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-  }
+/* 进度 */
+.progress {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  margin-top: 8px;
+}
 
-  .footer {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    margin-top: 36px;
-    font-size: 12px;
-    color: rgba(255,255,255,0.25);
-  }
+/* 分享提示 */
+.share-hint {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #856404;
+  margin-top: 16px;
+  text-align: center;
+}
 
-  .pulse {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: #4ade80;
-    border-radius: 50%;
-    margin-right: 6px;
-    animation: pulse 2s infinite;
-  }
+/* 评语大字 */
+.quote {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffd43b;
+  margin: 16px 0;
+  line-height: 1.6;
+}
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.7); }
-  }
+/* 重测按钮 */
+.retest-btn {
+  background: transparent;
+  border: 2px solid #fff;
+  color: #fff;
+  border-radius: 24px;
+  padding: 12px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 16px;
+  cursor: pointer;
+}
 
-  @media (max-width: 480px) {
-    body { padding: 20px 12px 40px; }
-    .card { padding: 36px 20px 32px; border-radius: 20px; }
-    .name { font-size: 22px; }
-    .link-btn { padding: 14px 16px; font-size: 14px; }
-  }
+/* 彩蛋框 */
+.egg-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #555;
+}
+.egg-title {
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
 </style>
 </head>
 <body>
 
-<div class="card">
-  <div class="profile">
-    <div class="avatar">❄️</div>
-    <div class="name">老韭菜的知识库</div>
-    <div class="tagline">
-      <span class="pulse"></span>A股 · 港股 · 量化 · 阅读
-    </div>
-  </div>
-
-  <div class="links">
-    <a class="link-btn" href="https://github.com/fx18646118/daily_stock_analysis" target="_blank">
-      <span class="link-icon">📊</span>
-      <span class="link-text">A股每日量化分析</span>
-      <span class="link-badge">GitHub</span>
-    </a>
-
-    <a class="link-btn" href="https://ima.qq.com" target="_blank">
-      <span class="link-icon">📚</span>
-      <span class="link-text">IMA 知识库</span>
-      <span class="link-badge">笔记</span>
-    </a>
-
-    <a class="link-btn" href="#" onclick="navigator.clipboard.writeText('老韭菜');alert('微信号已复制 ✨')">
-      <span class="link-icon">💬</span>
-      <span class="link-text">微信联系</span>
-      <span class="link-badge">复制</span>
-    </a>
-
-    <a class="link-btn" href="https://github.com/fx18646118" target="_blank">
-      <span class="link-icon">🐙</span>
-      <span class="link-text">GitHub 主页</span>
-    </a>
-  </div>
-
-  <div class="divider">· 关 于 ·</div>
-
-  <div style="position:relative;z-index:1;text-align:center;font-size:13px;color:var(--text2);line-height:1.8;">
-    专注 A 股 & 港股量化分析<br>
-    坚持每日复盘，记录交易笔记<br>
-    正在读《聪明的投资者》📖
-  </div>
-
-  <div class="footer">
-    扫码即达 · 随时随地
-  </div>
+<div class="header">
+  炒股心态资格考试
+  <small>2026修订版 · 貔貅看盘命题组</small>
 </div>
+
+<div class="chat-container" id="chatBox"></div>
+
+<div class="input-bar" id="inputBar">
+  <div class="input-hint" id="inputHint">请点击上方选项作答</div>
+  <button class="send-btn" id="sendBtn" disabled>发送</button>
+</div>
+
+<script>
+// ===================== 题库数据（10题） =====================
+const EXAM = {
+  intro: {
+    bot: [
+      "你好，我是本场心态考试的AI监考员。",
+      "本测试共10题，每题10分，满分100分。但鉴于炒股的人很少拿满分，我们设置了负分机制。",
+      "请如实作答。作弊者（如边查K线边答题）直接判负。",
+      "准备好了吗？点击下方按钮开始。"
+    ],
+    options: [{ text: "开始考试", value: "start" }]
+  },
+  questions: [
+    {
+      id: 1,
+      title: "第一题：止损纪律（10分）",
+      question: "你持仓的股票亏了15%，且跌破了你当初买入时最看重的支撑位。此时是凌晨1点，你刚刷完一圈股吧。你的第一反应是？",
+      options: [
+        { text: "打开交易软件，设置条件单，明天开盘严格止损。既然逻辑破了，就认。", score: 10, label: "A" },
+        { text: "关掉软件，假装没看见。只要我不卖，就不是真亏。", score: -5, label: "B" },
+        { text: "加仓。成本摊薄到-7.5%，看起来舒服多了。", score: -10, label: "C" },
+        { text: "发群里问：兄弟们，这票还能拿吗？", score: -3, label: "D" }
+      ],
+      dimension: "止损纪律"
+    },
+    {
+      id: 2,
+      title: "第二题：信息判断（10分）",
+      question: "你所在的群里突然有人发了一张截图，标题是'某头部券商凌晨紧急会议纪要：明天大盘必涨，这三只是核心'。配图是一张模糊到像马赛克的微信聊天界面。你会？",
+      options: [
+        { text: "先查这'会议'有没有公开报道，再看三只票的基本面，最后发现其中一只是ST。", score: 10, label: "A" },
+        { text: "小仓位跟一只，验证一下'消息准不准'。", score: 0, label: "B" },
+        { text: "立刻满仓其中一只，然后私聊发图的人：大哥还有吗？", score: -10, label: "C" },
+        { text: "截图保存，第二天如果涨了就拿出去吹，跌了就说'我早就知道是假的'。", score: -5, label: "D" }
+      ],
+      dimension: "信息判断"
+    },
+    {
+      id: 3,
+      title: "第三题：贪婪控制（10分）",
+      question: "你持有的票连续三天涨停，第四天开盘又秒板，但成交量突然放大到前日的五倍，封单从10万手掉到8000手。你？",
+      options: [
+        { text: "逐步减仓，利润落袋。天底下没有只涨不跌的票。", score: 10, label: "A" },
+        { text: "卖一半，留一半'让利润奔跑'。", score: 3, label: "B" },
+        { text: "板上加仓。龙头首阴，明天反包！", score: -10, label: "C" },
+        { text: "发朋友圈：'又是躺着赚钱的一天'，然后继续持有。", score: -5, label: "D" }
+      ],
+      dimension: "贪婪控制"
+    },
+    {
+      id: 4,
+      title: "第四题：进攻果断（10分）",
+      question: "大盘单日暴跌4%，千股跌停，你空仓。收盘后你刷到一条新闻：'恐慌性抛售，外资净流出创纪录'。此时你的账户资金100%可用。你？",
+      options: [
+        { text: "继续空仓，等待右侧信号。左侧是高手玩的，我自认不是。", score: 5, label: "A" },
+        { text: "拿20%资金，捡了几只错杀的绩优股。", score: 10, label: "B" },
+        { text: "满仓抄底。巴菲特说别人恐惧我贪婪，我现在恐惧极了所以必须贪婪。", score: -5, label: "C" },
+        { text: "打开短视频，看吐槽A股的段子，平复心情。", score: -10, label: "D" }
+      ],
+      dimension: "进攻果断"
+    },
+    {
+      id: 5,
+      title: "第五题：情绪稳定（10分）",
+      question: "你重仓的一只票盘后出了重大利空（比如高管被留置、核心产品下架），股吧瞬间刷屏'完了''明天一字跌停''散户没活路'。你躺在床上，手机还亮着。你？",
+      options: [
+        { text: "复盘买入逻辑，判断这个利空是否摧毁了核心价值。如果没变，睡觉。", score: 10, label: "A" },
+        { text: "挂隔夜跌停单，先跑为敬。活命要紧。", score: 0, label: "B" },
+        { text: "去股吧发帖子：'庄狗不得好死'，然后跟人对线到凌晨三点。", score: -10, label: "C" },
+        { text: "截图利空消息，发到群里问：你们怎么看？我睡不着。", score: -5, label: "D" }
+      ],
+      dimension: "情绪稳定"
+    },
+    {
+      id: 6,
+      title: "第六题：FOMO心态（10分）",
+      question: "你关注的某只票连续涨了30%，但你一直空仓。今天它又涨停了，股吧里全是'上车了吗''再不上就翻倍了'的帖子。你？",
+      options: [
+        { text: "继续空仓，等回调。不是我的模式就不做。", score: 10, label: "A" },
+        { text: "小仓位追一点，验证一下到底能不能追。", score: 3, label: "B" },
+        { text: "梭哈追高！再不追这辈子都买不起了！", score: -10, label: "C" },
+        { text: "打开自选股，看其他没涨的票，酸一下。", score: -3, label: "D" }
+      ],
+      dimension: "FOMO控制"
+    },
+    {
+      id: 7,
+      title: "第七题：锚定效应（10分）",
+      question: "你买入某股时成本是50元，现在跌到35元，基本面已经恶化。但你一直在等'回到成本价再走'，因为'我不想亏钱卖'。你？",
+      options: [
+        { text: "重新审视基本面，如果逻辑变了就止损，和成本价无关。", score: 10, label: "A" },
+        { text: "等回到45元再走，少亏5块也是赚。", score: -8, label: "B" },
+        { text: "每跌5元加一次仓，摊薄成本到42元就回本了。", score: -10, label: "C" },
+        { text: "设个价格提醒，回到48就卖，卖飞也无所谓。", score: -3, label: "D" }
+      ],
+      dimension: "成本执念"
+    },
+    {
+      id: 8,
+      title: "第八题：幸存者偏差（10分）",
+      question: "群里有人连续三个月晒盈利截图，每天发'又是吃肉的一天'，粉丝越来越多。他私信你说：'交2980元进核心群，有内幕消息'。你？",
+      options: [
+        { text: "拉黑。真正的交易者不晒单，更不收费荐股。", score: 10, label: "A" },
+        { text: "观察但不付费，看看他第四个月还准不准。", score: 3, label: "B" },
+        { text: "交钱进群，万一是真的呢，2980换内幕不亏。", score: -10, label: "C" },
+        { text: "截图他的盈利记录，研究他买啥然后反向操作。", score: -5, label: "D" }
+      ],
+      dimension: "防骗意识"
+    },
+    {
+      id: 9,
+      title: "第九题：报复性交易（10分）",
+      question: "你今天止损亏了2万，心情很差。收盘后看到一只票在直线拉升，你有一种'必须把这2万赚回来'的冲动。你？",
+      options: [
+        { text: "关掉电脑，去运动或睡觉。今天绝不交易。", score: 10, label: "A" },
+        { text: "拿小仓位试一把，找找手感平复心情。", score: -5, label: "B" },
+        { text: "满仓干进去！今天必须把亏损补回来！", score: -10, label: "C" },
+        { text: "去看那2万是怎么亏的，写个复盘总结。", score: 5, label: "D" }
+      ],
+      dimension: "情绪恢复"
+    },
+    {
+      id: 10,
+      title: "第十题：长期主义（10分）",
+      question: "你深入研究了一只优质股，计划持有半年。买了之后它横盘了两个月，同期AI概念股都翻倍了。你？",
+      options: [
+        { text: "继续持有，我的逻辑没变，时间是我的朋友。", score: 10, label: "A" },
+        { text: "卖出一半，换到AI概念，平衡配置。", score: -8, label: "B" },
+        { text: "全部卖掉，追AI。再不动就被时代抛弃了。", score: -10, label: "C" },
+        { text: "每天看AI涨幅，心里痒但不动，继续熬。", score: 3, label: "D" }
+      ],
+      dimension: "长期定力"
+    }
+  ]
+};
+
+// ===================== 评语数据 =====================
+const COMMENTS = {
+  excellent: {
+    title: "游资心态",
+    scoreClass: "positive",
+    quote: "你冷静得像一台机器，止损比止盈还快。",
+    desc: "消息来了先查源头，跌停了还能复盘。缺点是可能太冷静，错失一些'情绪溢价'的机会。\n\n建议：偶尔允许自己冲动一次，不然炒股和考CPA有什么区别。"
+  },
+  good: {
+    title: "进阶散户",
+    scoreClass: "positive",
+    quote: "你有基本纪律，但偶尔会破例。",
+    desc: "止损设了，但执行时手会抖。能识别大部分假消息，但'这次万一真呢'的念头会偶尔冒出来。\n\n建议：把你的交易规则写成手机壁纸，每次想破例时看一眼。"
+  },
+  average: {
+    title: "摇摆韭菜",
+    scoreClass: "negative",
+    quote: "你在理性与冲动之间反复横跳。",
+    desc: "有时止损很坚决，有时加仓摊薄成瘾。对消息半信半疑，但行动力永远走在验证前面。\n\n建议：先拿模拟盘练半年，或者把账户交给那个80分的朋友打理。"
+  },
+  poor: {
+    title: "资深套牢户",
+    scoreClass: "negative",
+    quote: "你有一种特殊能力：总能在最高点附近买入。",
+    desc: "在最低点割掉，然后看着它反弹。你的股吧发言记录比交易记录还长。\n\n建议：卸载交易软件，把钱买成国债，去公园下棋。"
+  },
+  terrible: {
+    title: "退市候选人",
+    scoreClass: "negative",
+    quote: "你不是来炒股的，你是来给市场做慈善的。",
+    desc: "你的存在证明了'七亏二平一赚'的统计不是玄学。\n\n建议：打开账户，点击销户，然后去考个心理咨询师——先治自己。"
+  }
+};
+
+// ===================== 状态管理 =====================
+let state = {
+  step: 'intro',
+  currentQ: -1,
+  scores: {},
+  dims: {},
+  total: 0,
+  selectedOption: null
+};
+
+const chatBox = document.getElementById('chatBox');
+const inputHint = document.getElementById('inputHint');
+const sendBtn = document.getElementById('sendBtn');
+
+// ===================== 渲染函数 =====================
+function addBotMsg(text, avatar = '🐲') {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `
+    <div class="msg-avatar bot">${avatar}</div>
+    <div class="msg-body">
+      <div class="msg-name">AI监考员</div>
+      <div class="msg-bubble">${text}</div>
+    </div>
+  `;
+  chatBox.appendChild(div);
+  scrollToBottom();
+}
+
+function addUserMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.innerHTML = `
+    <div class="msg-avatar user">🧑</div>
+    <div class="msg-body">
+      <div class="msg-name">考生</div>
+      <div class="msg-bubble">${text}</div>
+    </div>
+  `;
+  chatBox.appendChild(div);
+  scrollToBottom();
+}
+
+function addOptions(options, disabled = false) {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = 'optionsMsg';
+  let html = `<div class="msg-avatar bot" style="visibility:hidden"></div><div class="msg-body"><div class="options">`;
+  options.forEach((opt, idx) => {
+    const scoreTag = opt.score > 0 ? `<span class="score-tag pos">+${opt.score}</span>` : 
+                       opt.score < 0 ? `<span class="score-tag neg">${opt.score}</span>` : '';
+    html += `<button class="option-btn ${disabled ? 'disabled' : ''}" data-idx="${idx}" data-score="${opt.score}" onclick="onOptionClick(this)">${opt.label}. ${opt.text}${scoreTag}</button>`;
+  });
+  html += `</div></div>`;
+  div.innerHTML = html;
+  chatBox.appendChild(div);
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  setTimeout(() => {
+    chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+  }, 50);
+}
+
+// ===================== 交互逻辑 =====================
+window.onOptionClick = function(btn) {
+  if (btn.classList.contains('disabled') || btn.classList.contains('selected')) return;
+  
+  const idx = parseInt(btn.dataset.idx);
+  const score = parseInt(btn.dataset.score);
+  const q = EXAM.questions[state.currentQ];
+  
+  state.selectedOption = q.options[idx];
+  state.scores[state.currentQ] = score;
+  state.dims[q.dimension] = score;
+  state.total += score;
+  
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.classList.add('disabled');
+    if (b === btn) b.classList.add('selected');
+  });
+  
+  addUserMsg(`${state.selectedOption.label}. ${state.selectedOption.text}`);
+  
+  setTimeout(() => {
+    if (state.currentQ < EXAM.questions.length - 1) {
+      nextQuestion();
+    } else {
+      showGrading();
+    }
+  }, 600);
+};
+
+function startExam() {
+  state.step = 'question';
+  state.currentQ = 0;
+  state.scores = {};
+  state.dims = {};
+  state.total = 0;
+  
+  addUserMsg("开始考试");
+  setTimeout(() => showQuestion(0), 400);
+}
+
+function showQuestion(idx) {
+  state.currentQ = idx;
+  const q = EXAM.questions[idx];
+  
+  addBotMsg(`<b>${q.title}</b><br><br>${q.question}`, '📝');
+  
+  const progressDiv = document.createElement('div');
+  progressDiv.className = 'progress';
+  progressDiv.textContent = `第 ${idx + 1} / ${EXAM.questions.length} 题`;
+  chatBox.appendChild(progressDiv);
+  
+  setTimeout(() => addOptions(q.options), 400);
+}
+
+function nextQuestion() {
+  const q = EXAM.questions[state.currentQ];
+  const score = state.scores[state.currentQ];
+  let comment = '';
+  
+  if (score === 10) {
+    const goodComments = ["标准答案。", "稳。", "这题给你满分不冤。"];
+    comment = goodComments[Math.floor(Math.random() * goodComments.length)];
+  } else if (score > 0) {
+    comment = "还行，但不够果断。";
+  } else if (score === 0) {
+    comment = "逃避也是一种选择，只是不得分。";
+  } else if (score > -8) {
+    comment = "典型的散户操作。";
+  } else {
+    comment = "这操作...我替你感到担忧。";
+  }
+  
+  if (comment) {
+    addBotMsg(comment, '😐');
+    setTimeout(() => showQuestion(state.currentQ + 1), 500);
+  } else {
+    showQuestion(state.currentQ + 1);
+  }
+}
+
+function showGrading() {
+  // 改卷中 loading
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'msg';
+  loadingDiv.innerHTML = `
+    <div class="msg-avatar bot" style="visibility:hidden"></div>
+    <div class="msg-body">
+      <div class="loading-card">
+        <div class="loading-icon">⏳</div>
+        <div class="loading-text">改卷中，请稍后...</div>
+        <div class="loading-sub">正在计算你的散户纯度</div>
+      </div>
+    </div>
+  `;
+  chatBox.appendChild(loadingDiv);
+  scrollToBottom();
+  
+  inputHint.textContent = "AI正在批改...";
+  
+  // 2秒后出结果
+  setTimeout(() => {
+    showResult();
+  }, 2000);
+}
+
+function showResult() {
+  state.step = 'result';
+  
+  let level;
+  if (state.total >= 80) level = 'excellent';
+  else if (state.total >= 40) level = 'good';
+  else if (state.total >= 0) level = 'average';
+  else if (state.total >= -39) level = 'poor';
+  else level = 'terrible';
+  
+  const c = COMMENTS[level];
+  
+  // 构建分项得分明细
+  let detailHtml = '<div class="score-detail">';
+  detailHtml += '<div class="score-detail-title">各题得分明细</div>';
+  EXAM.questions.forEach((q, idx) => {
+    const s = state.scores[idx] || 0;
+    const cls = s > 0 ? 'pos' : s < 0 ? 'neg' : 'zero';
+    const sign = s > 0 ? '+' : '';
+    detailHtml += `
+      <div class="score-row">
+        <div class="score-row-name">第${idx + 1}题 · ${q.dimension}</div>
+        <div class="score-row-val ${cls}">${sign}${s}</div>
+      </div>
+    `;
+  });
+  detailHtml += '</div>';
+  
+  // 构建雷达图HTML（10维）
+  const allDims = [...new Set(EXAM.questions.map(q => q.dimension))];
+  let radarHtml = '<div class="radar-list">';
+  allDims.forEach(d => {
+    const s = state.dims[d] || 0;
+    const max = 10;
+    const pct = Math.max(0, (s / max) * 100);
+    const cls = s >= 8 ? 'good' : s >= 0 ? 'warn' : 'bad';
+    radarHtml += `
+      <div class="radar-item">
+        <div class="radar-label">${d}</div>
+        <div class="radar-bar-bg"><div class="radar-bar ${cls}" style="width:${pct}%"></div></div>
+        <div class="radar-val">${s}</div>
+      </div>
+    `;
+  });
+  radarHtml += '</div>';
+  
+  const resultHtml = `
+    <div class="result-card">
+      <div style="font-size:14px;color:#aaa;margin-bottom:4px;">最终得分</div>
+      <div class="result-score ${c.scoreClass}">${state.total}</div>
+      <div class="result-title">${c.title}</div>
+      <div class="quote">"${c.quote}"</div>
+      <div class="result-desc">${c.desc.replace(/\n/g, '<br>')}</div>
+      ${detailHtml}
+      ${radarHtml}
+      <div style="margin-top:16px;font-size:12px;color:#888;">
+        十维雷达图 · 满分10/维 · 共10题
+      </div>
+      <button class="retest-btn" onclick="location.reload()">重新测试</button>
+    </div>
+    <div class="share-hint">
+      📱 截图分享朋友圈，看看谁是真正的游资心态
+    </div>
+  `;
+  
+  addBotMsg(resultHtml, '📊');
+  
+  // 彩蛋评语
+  setTimeout(() => {
+    if (state.total < 0) {
+      addBotMsg("彩蛋：如果你总分是负的，恭喜你——你已经具备了A股散户的核心竞争力：自我认知清晰。知道自己不行，是比觉得自己行更高级的心态。\n\n毕竟，这个市场里，活得久的不是最聪明的，而是最诚实的。", '🎭');
+    } else if (state.total >= 80) {
+      addBotMsg("彩蛋：你是不是偷偷提前看过答案？不过能考这么高，说明你确实在知行合一。保持住，别让下一次冲动毁了这份成绩单。", '🏆');
+    }
+  }, 800);
+  
+  inputHint.textContent = "测试已结束";
+}
+
+// ===================== 初始化 =====================
+function init() {
+  EXAM.intro.bot.forEach((text, i) => {
+    setTimeout(() => addBotMsg(text), i * 600);
+  });
+  
+  setTimeout(() => {
+    addOptions(EXAM.intro.options);
+  }, EXAM.intro.bot.length * 600 + 200);
+  
+  sendBtn.addEventListener('click', () => {
+    if (state.step === 'intro') {
+      startExam();
+    }
+  });
+}
+
+// 启动
+init();
+</script>
 
 </body>
 </html>
